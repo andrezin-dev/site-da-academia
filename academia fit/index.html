@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academia Fit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            background-color: #121212; /* Fundo escuro */
+            color: #f1f1f1; /* Texto claro */
+        }
+        .sidebar {
+            height: 100%;
+            width: 250px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #1a1a1a;
+            box-shadow: 2px 0 10px rgba(76, 2, 145, 0.5);
+            padding-top: 60px;
+            transition: 0.3s;
+            overflow-x: hidden;
+            z-index: 1000;
+            opacity: 1;
+        }
+        .sidebar a {
+            padding: 15px 25px;
+            text-decoration: none;
+            font-size: 18px;
+            color: #f1f1f1;
+            display: block;
+            transition: 0.3s;
+        }
+        .sidebar a:hover {
+            background-color: #333;
+            color: #6004b6; /* Verde Neon */
+            padding-left: 35px; /* Efeito de deslize */
+        }
+        .sidebar.closed {
+            width: 0;
+            opacity: 0;
+        }
+        .content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: 0.3s;
+        }
+        .content.expanded {
+            margin-left: 0;
+        }
+        .menu-toggle {
+            font-size: 24px;
+            cursor: pointer;
+            color: #9900ff;
+            position: absolute;
+            left: 20px;
+        }
+        .top-nav {
+            background-color: #1e1e1e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .top-nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #f1f1f1;
+            font-weight: bold;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+        .top-nav a:hover {
+            color: #9900ff;
+        }
+        .hero {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1470&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            height: 400px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            animation: fadeIn 1s ease-in-out;
+        }
+        .hero h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 4rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        .hero p {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem;
+            margin-top: 10px;
+            color: #a200ff; /* Verde Neon */
+            text-transform: uppercase;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+        .workouts-section {
+            padding: 40px 0;
+        }
+        .workouts-section h2 {
+            text-align: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: #f1f1f1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .workouts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .workout-card {
+            height: 250px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            border: 1px solid #333;
+            position: relative;
+            overflow: hidden;
+        }
+        .workout-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(112, 3, 236, 0.425); /* Glow Neon */
+            border-color: #ae00ff;
+        }
+        .workout-card img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #000;
+            z-index: 0;
+            transition: transform 0.3s;
+        }
+        .workout-card:hover img {
+            transform: scale(1.1);
+        }
+        .workout-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(100, 0, 200, 0.4), rgba(0, 0, 0, 0.9));
+            z-index: 1;
+        }
+        .workout-card h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2rem;
+            margin: 0;
+            z-index: 2;
+            position: relative;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+        }
+        .workout-card p {
+            font-size: 1.2rem;
+            margin: 5px 0 0;
+            z-index: 2;
+            position: relative;
+            color: #a200ff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.9);
+        }
+        
+        /* Animação simples de entrada */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilos da Agenda */
+        .agenda-section {
+            padding: 40px 20px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        .agenda-section h2 {
+            text-align: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: #f1f1f1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .calendar {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .calendar-header button {
+            background: none;
+            border: none;
+            color: #a200ff;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .calendar-header button:hover {
+            color: #fff;
+        }
+        .calendar-header h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            color: #f1f1f1;
+        }
+        .calendar-weekdays, .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        .calendar-weekdays div {
+            font-weight: bold;
+            color: #b700ff;
+            text-align: center;
+        }
+        .calendar-days div {
+            padding: 15px 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            min-height: 70px;
+            position: relative;
+            background-color: #2a2a2a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        .calendar-days div.empty {
+            background-color: transparent;
+            cursor: default;
+        }
+        .calendar-days div:not(.empty):hover {
+            background-color: #333;
+            transform: translateY(-3px);
+        }
+        .calendar-days .today {
+            border: 2px solid #000000;
+            color: #b700ff;
+        }
+        .calendar-days .day.trained {
+            background-color: #0eaa09; /* Verde */
+            color: white;
+            border: none;
+        }
+        .calendar-days .day.not-trained {
+            background-color: #f44336; /* Vermelho */
+            color: white;
+            border: none;
+        }
+        .calendar-days .day.scheduled {
+            background-color: #2196F3; /* Azul */
+            color: white;
+            border: none;
+        }
+        .legend {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .legend div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        .legend .dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+        .legend .trained { background-color: #4CAF50; }
+        .legend .not-trained { background-color: #f44336; }
+        .legend .scheduled { background-color: #2196F3; }
+
+        /* Modal Styles */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 2000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.8); 
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: #1e1e1e;
+            padding: 30px;
+            border: 1px solid #6906a1d5;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 30px rgba(204, 255, 0, 0.2);
+        }
+        .close-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-modal:hover {
+            color: #9900ff;
+        }
+        .workout-options {
+            text-align: left;
+            margin: 20px 0;
+            display: grid;
+            gap: 10px;
+        }
+        .workout-option {
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: 0.2s;
+            color: #fff;
+        }
+        .workout-option:hover {
+            background: #333;
+        }
+        .workout-option input {
+            margin-right: 15px;
+            transform: scale(1.3);
+            accent-color: #9900ff;
+            cursor: pointer;
+        }
+
+        /* Estilos da Seção de Progresso */
+        .progress-section {
+            padding: 40px 20px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        .progress-section h2 {
+            text-align: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: #f1f1f1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .checkin-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        .btn-checkin {
+            background-color: #7d06c28f;
+            color: #121212;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem;
+            padding: 20px 50px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(132, 0, 255, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        .btn-checkin:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(0, 38, 255, 0.6);
+        }
+        .btn-checkin:active {
+            transform: scale(0.95);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto 50px auto;
+        }
+        .stat-card {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        .stat-value {
+            font-size: 3rem;
+            font-family: 'Oswald', sans-serif;
+            color: #7700ff;
+            display: block;
+        }
+        .stat-label {
+            font-size: 1rem;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+        .gallery-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #333;
+        }
+        .gallery-item p {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 5px;
+        }
+        .upload-btn-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .upload-btn-wrapper input[type=file] {
+            display: none;
+        }
+        .custom-file-upload {
+            border: 1px solid #9900ff;
+            display: inline-block;
+            padding: 10px 20px;
+            cursor: pointer;
+            color: #ae00ff;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .custom-file-upload:hover {
+            background-color: #6f00ff;
+            color: #121212;
+        }
+        .gallery-item {
+            position: relative;
+        }
+        .delete-photo-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+        .workout-tag {
+            font-size: 0.7rem;
+            display: block;
+            color: #121212;
+            background: rgba(255,255,255,0.7);
+            border-radius: 4px;
+            margin-top: 2px;
+            padding: 0 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar closed">
+        <a href="#inicio">Início</a>
+        <a href="#treinos">Treinos</a>
+        <a href="#agenda">Agenda</a>
+        <a href="#progresso">Progresso</a>
+    </div>
+
+    <div class="content expanded">
+        <div class="top-nav">
+            <span class="menu-toggle" onclick="toggleMenu()">&#9776;</span>
+            <a href="#inicio">Início</a>
+            <a href="#treinos">Treinos</a>
+            <a href="#agenda">Agenda</a>
+            <a href="#progresso">Progresso</a>
+        </div>
+        <section id="inicio" class="hero">
+            <h1>Transforme seu Corpo</h1>
+            <p>Supere seus limites hoje</p>
+        </section>
+
+        <section id="treinos" class="workouts-section">
+            <h2>Meus Treinos</h2>
+            <div class="workouts-grid">
+                <div class="workout-card" onclick="location.href='treino_a.html'">
+                    <img src="img/ChatGPT Image 17 de fev. de 2026, 15_32_58.png" alt="Treino A">
+                    <h3>Treino A</h3>
+                    <p>Peito e Tríceps</p>
+                </div>
+                <div class="workout-card" onclick="location.href='treino_b.html'">
+                    <img src="https://images.unsplash.com/photo-1603287681836-b174ce5074c2?q=80&w=1471&auto=format&fit=crop" alt="Treino B">
+                    <h3>Treino B</h3>
+                    <p>Costas e Bíceps</p>
+                </div>
+                <div class="workout-card" onclick="location.href='treino_c.html'">
+                    <img src="img/ChatGPT Image 17 de fev. de 2026, 15_41_31.png" alt="Treino C">
+                    <h3>Treino C</h3>
+                    <p>Pernas Completo</p>
+                </div>
+                <div class="workout-card" onclick="location.href='treino_d.html'">
+                    <img src="img/ChatGPT Image 17 de fev. de 2026, 15_45_11.png" alt="Treino D">
+                    <h3>Treino D</h3>
+                    <p>Ombros e Trapézio</p>
+                </div>
+                
+            </div>
+        </section>
+
+        <section id="agenda" class="agenda-section">
+            <h2>Minha Agenda</h2>
+            <div class="calendar">
+                <div class="calendar-header">
+                    <button id="prev-month">&lt;</button>
+                    <h3 id="month-year"></h3>
+                    <button id="next-month">&gt;</button>
+                </div>
+                <div class="calendar-weekdays">
+                    <div>Dom</div>
+                    <div>Seg</div>
+                    <div>Ter</div>
+                    <div>Qua</div>
+                    <div>Qui</div>
+                    <div>Sex</div>
+                    <div>Sáb</div>
+                </div>
+                <div class="calendar-days"></div>
+            </div>
+            
+        </section>
+
+        <section id="progresso" class="progress-section">
+            <h2>Meu Progresso</h2>
+            
+            <div class="checkin-container">
+                <button id="btn-checkin" class="btn-checkin">CHECK-IN DO TREINO</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-value" id="streak-value">0</span>
+                    <span class="stat-label">Dias de Ofensiva 🔥</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="total-workouts">0</span>
+                    <span class="stat-label">Total de Treinos 💪</span>
+                </div>
+            </div>
+
+            <div class="gallery-container">
+                <h3 style="text-align: center; font-family: 'Oswald'; margin-bottom: 20px;">Álbum de Evolução</h3>
+                <div class="upload-btn-wrapper">
+                    <label for="photo-upload" class="custom-file-upload">
+                        📷 Adicionar Foto
+                    </label>
+                    <input id="photo-upload" type="file" accept="image/*">
+                </div>
+                <div id="gallery-grid" class="gallery-grid">
+                    <!-- Fotos serão carregadas aqui -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal de Check-in -->
+        <div id="checkin-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h3 style="font-family: 'Oswald'; margin-bottom: 20px; color: #f1f1f1;">O que você treinou hoje?</h3>
+                <div class="workout-options">
+                    <label class="workout-option"><input type="checkbox" value="Treino A"> Treino A (Peito e Tríceps)</label>
+                    <label class="workout-option"><input type="checkbox" value="Treino B"> Treino B (Costas e Bíceps)</label>
+                    <label class="workout-option"><input type="checkbox" value="Treino C"> Treino C (Pernas Completo)</label>
+                    <label class="workout-option"><input type="checkbox" value="Treino D"> Treino D (Ombros e Trapézio)</label>
+                    <label class="workout-option"><input type="checkbox" value="Treino E"> Treino E (Cardio e Abdominal)</label>
+                </div>
+                <button id="confirm-checkin" class="btn-checkin" style="width: 100%; padding: 15px; font-size: 1.2rem;">CONFIRMAR TREINO</button>
+            </div>
+        </div>
+
+        <!-- Conteúdo principal será carregado aqui -->
+    </div>
+
+    <script>
+        // Função global para o menu
+        function toggleMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            const content = document.querySelector('.content');
+            sidebar.classList.toggle('closed');
+            content.classList.toggle('expanded');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CALENDAR SCRIPT ---
+            const monthYearElement = document.getElementById('month-year');
+            const daysElement = document.querySelector('.calendar-days');
+            const prevMonthButton = document.getElementById('prev-month');
+            const nextMonthButton = document.getElementById('next-month');
+            
+            let trainingData = JSON.parse(localStorage.getItem('trainingData')) || {};
+            let currentDate = new Date();
+            let selectedDateKey = null; // Armazena a data selecionada (seja clique no calendário ou botão check-in)
+
+            function saveTrainingData() {
+                localStorage.setItem('trainingData', JSON.stringify(trainingData));
+            }
+
+            function renderCalendar() {
+                if (!monthYearElement || !daysElement) return;
+
+                const today = new Date();
+                const month = currentDate.getMonth();
+                const year = currentDate.getFullYear();
+
+                monthYearElement.textContent = `${currentDate.toLocaleString('pt-BR', { month: 'long' })} de ${year}`;
+
+                const firstDayOfMonth = new Date(year, month, 1).getDay();
+                const lastDateOfMonth = new Date(year, month + 1, 0).getDate();
+
+                daysElement.innerHTML = '';
+
+                for (let i = 0; i < firstDayOfMonth; i++) {
+                    daysElement.innerHTML += `<div class="empty"></div>`;
+                }
+
+                for (let i = 1; i <= lastDateOfMonth; i++) {
+                    const dayKey = `${year}-${month + 1}-${i}`;
+                    let classes = 'day';
+                    
+                    // Check if it's today
+                    if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                        classes += ' today';
+                    }
+                    
+                    // Check status
+                    // Agora suporta objeto ou string antiga para compatibilidade
+                    let dayData = trainingData[dayKey];
+                    let workoutLabel = '';
+
+                    if (dayData) {
+                        if (typeof dayData === 'object') {
+                            classes += ` ${dayData.status}`;
+                            workoutLabel = dayData.info ? `<span class="workout-tag">${dayData.info.split(' ')[1] || dayData.info}</span>` : '';
+                        } else {
+                            classes += ` ${dayData}`; // Compatibilidade com dados antigos
+                        }
+                    }
+
+                    daysElement.innerHTML += `<div data-day="${i}" class="${classes}">${i}${workoutLabel}</div>`;
+                }
+                
+                updateStats();
+            }
+
+            if (daysElement) {
+                daysElement.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('day') && !e.target.classList.contains('empty')) {
+                        const day = e.target.dataset.day;
+                        const month = currentDate.getMonth() + 1;
+                        const year = currentDate.getFullYear();
+                        
+                        // Define a data selecionada para uso no Modal
+                        selectedDateKey = `${year}-${month}-${day}`;
+                        
+                        // Abre o modal de opções
+                        if (modal) modal.style.display = "flex";
+                    }
+                });
+            }
+
+            if (prevMonthButton) prevMonthButton.addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar();
+            });
+
+            if (nextMonthButton) nextMonthButton.addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar();
+            });
+
+            // --- PROGRESS & CHECK-IN SCRIPT ---
+            const btnCheckin = document.getElementById('btn-checkin');
+            const streakValue = document.getElementById('streak-value');
+            const totalWorkoutsValue = document.getElementById('total-workouts');
+            const modal = document.getElementById('checkin-modal');
+            const closeModal = document.querySelector('.close-modal');
+            const confirmCheckinBtn = document.getElementById('confirm-checkin');
+
+            function calculateStreak() {
+                let streak = 0;
+                let d = new Date();
+                
+                // Verifica hoje
+                let key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+                let data = trainingData[key];
+                // Verifica se é string 'trained' (antigo) ou objeto com status 'trained'
+                if (data === 'trained' || (data && data.status === 'trained')) {
+                    streak++;
+                }
+
+                // Verifica dias anteriores
+                while (true) {
+                    d.setDate(d.getDate() - 1);
+                    key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+                    data = trainingData[key];
+                    if (data === 'trained' || (data && data.status === 'trained')) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                }
+                return streak;
+            }
+
+            function countTotalWorkouts() {
+                let count = 0;
+                for (let key in trainingData) {
+                    let data = trainingData[key];
+                    if (data === 'trained' || (data && data.status === 'trained')) count++;
+                }
+                return count;
+            }
+
+            function updateStats() {
+                if (streakValue) streakValue.textContent = calculateStreak();
+                if (totalWorkoutsValue) totalWorkoutsValue.textContent = countTotalWorkouts();
+            }
+
+            if (btnCheckin) {
+                btnCheckin.addEventListener('click', () => {
+                    const today = new Date();
+                    selectedDateKey = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+                    if (modal) {
+                        modal.style.display = "flex";
+                    }
+                });
+            }
+
+            if (closeModal) {
+                closeModal.addEventListener('click', () => {
+                    modal.style.display = "none";
+                });
+            }
+
+            window.addEventListener('click', (event) => {
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                }
+            });
+
+            if (confirmCheckinBtn) {
+                confirmCheckinBtn.addEventListener('click', () => {
+                    const checkboxes = document.querySelectorAll('.workout-option input[type="checkbox"]:checked');
+                    if (checkboxes.length === 0) {
+                        alert("Por favor, selecione pelo menos um treino.");
+                        return;
+                    }
+
+                    const selectedWorkouts = Array.from(checkboxes).map(cb => cb.value).join(', ');
+                    
+                    // Salva no formato de objeto para guardar qual treino foi feito
+                    trainingData[selectedDateKey] = {
+                        status: 'trained',
+                        info: selectedWorkouts
+                    };
+                    saveTrainingData();
+
+                    // Salvar no histórico
+                    // Opcional: Se quiser salvar no histórico apenas quando for o dia atual, pode adicionar uma verificação aqui.
+                    // Por enquanto, vamos manter simples.
+                    
+                    alert(`Treino registrado para ${selectedDateKey}! 💪`);
+                    
+                    modal.style.display = "none";
+                    checkboxes.forEach(cb => cb.checked = false);
+                    
+                    renderCalendar();
+                    updateStats();
+                });
+            }
+
+            // --- GALERIA DE FOTOS ---
+            const photoUpload = document.getElementById('photo-upload');
+            const galleryGrid = document.getElementById('gallery-grid');
+            let galleryData = JSON.parse(localStorage.getItem('galleryData')) || [];
+
+            function renderGallery() {
+                if (!galleryGrid) return;
+                galleryGrid.innerHTML = '';
+                galleryData.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'gallery-item';
+                    
+                    // Botão de excluir
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'delete-photo-btn';
+                    deleteBtn.innerHTML = 'X';
+                    deleteBtn.onclick = function() { deletePhoto(index); };
+
+                    div.innerHTML = `<img src="${item.img}" alt="Evolução"><p>${item.date}</p>`;
+                    div.appendChild(deleteBtn);
+                    galleryGrid.appendChild(div);
+                });
+            }
+
+            // Função global para deletar foto (acessível dentro do loop)
+            window.deletePhoto = function(index) {
+                if(confirm("Tem certeza que deseja excluir esta foto?")) {
+                    galleryData.splice(index, 1);
+                    localStorage.setItem('galleryData', JSON.stringify(galleryData));
+                    renderGallery();
+                }
+            };
+
+            if (photoUpload) {
+                photoUpload.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            const imgData = event.target.result;
+                            const date = new Date().toLocaleDateString('pt-BR');
+                            galleryData.push({ date: date, img: imgData });
+                            localStorage.setItem('galleryData', JSON.stringify(galleryData));
+                            renderGallery();
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+
+            // Inicialização
+            renderCalendar();
+            renderGallery();
+        });
+    </script>
+</body>
+</html>

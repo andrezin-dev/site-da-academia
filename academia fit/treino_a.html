@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treino A - Peito e Tríceps</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+        }
+
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            background: #000 url('img/ChatGPT Image 17 de fev. de 2026, 15_32_58.png') center/contain no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+        }
+
+        .content {
+            position: relative;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .subtitulo {
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .card {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(6px);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .card-img {
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
+            background: #333;
+            border-radius: 8px;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+
+        .card-info h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .card-info p {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .card-info span {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: #111;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #ff0000;
+        }
+        .back-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            z-index: 10;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 12px 24px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        .back-link:hover {
+            background-color: #8e2de2;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">&larr; Voltar</a>
+
+<section class="hero">
+    <div class="overlay"></div>
+    <div class="content">
+        <h1>PEITO E TRÍCEPS</h1>
+
+        <h3 class="subtitulo">Exercícios</h3>
+
+        <div class="card">
+            <img class="card-img" src="img copy/treino A/supino-reto-removebg-preview.png" alt="Supino Reto">
+            <div class="card-info">
+                <h4>Supino Reto</h4>
+                <p>4x 10-12</p>
+                <span>45 seg. de descanso.</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <img class="card-img" src="img copy/treino A/da9740d46c4c1c1b91ed5d506ca6742d-removebg-preview.png" alt="Supino Inclinado Halteres">
+            <div class="card-info">
+                <h4>Supino Inclinado Halteres</h4>
+                <p>3x 12</p>
+                <span>45 seg. de descanso.</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <img class="card-img" src="img copy/treino A/image_full-removebg-preview.png" alt="Crucifixo máquina/halter">
+            <div class="card-info">
+                <h4>Crucifixo máquina/halter</h4>
+                <p>4x 12</p>
+                <span>30 seg. de descanso.</span>
+            </div>
+        </div>
+
+         <div class="card">
+            <img class="card-img" src="img copy/treino A/tricepes-pulley-corda-polia--scaled-removebg-preview.png" alt="Tríceps pulley">
+            <div class="card-info">
+                <h4>Tríceps pulley</h4>
+                <p>3x 12</p>
+                <span>45 seg. de descanso.</span>
+            </div>
+        </div>
+
+            <div class="card">
+                <img class="card-img" src="img copy/treino A/33_Triceps-testa-com-halteres-removebg-preview.png" alt="Tríceps testa">
+                <div class="card-info">
+                    <h4>Tríceps testa</h4>
+                    <p>4x 12</p>
+                    <span>30 seg. de descanso.</span>
+                </div>
+            </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button class="btn start-btn" style="margin-top: 0;">INICIAR TREINO</button>
+            <button class="btn reset-btn" style="margin-top: 0; background-color: #333; display: none;">RESETAR</button>
+        </div>
+    </div>
+</section>
+
+<script>
+    const startBtn = document.querySelector('.start-btn');
+    const resetBtn = document.querySelector('.reset-btn');
+    let timer;
+    let seconds = 0;
+    let isRunning = false;
+
+    function formatTime(sec) {
+        const hrs = Math.floor(sec / 3600);
+        const mins = Math.floor((sec % 3600) / 60);
+        const secs = sec % 60;
+        return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function saveToLocalStorage(time) {
+        const workoutName = document.title;
+        const date = new Date().toLocaleDateString();
+        const history = JSON.parse(localStorage.getItem('workoutHistory')) || [];
+        history.push({ date, workout: workoutName, duration: time });
+        localStorage.setItem('workoutHistory', JSON.stringify(history));
+    }
+
+    startBtn.addEventListener('click', () => {
+        if (isRunning) {
+            clearInterval(timer);
+            isRunning = false;
+            startBtn.innerText = 'RETOMAR TREINO';
+            startBtn.style.background = '#111';
+            saveToLocalStorage(formatTime(seconds));
+            alert('Treino pausado e salvo no histórico!');
+        } else {
+            isRunning = true;
+            startBtn.style.background = '#cc0000';
+            startBtn.innerText = `EM TREINO: ${formatTime(seconds)}`;
+            resetBtn.style.display = 'block';
+            timer = setInterval(() => {
+                seconds++;
+                startBtn.innerText = `EM TREINO: ${formatTime(seconds)}`;
+            }, 1000);
+        }
+    });
+
+    resetBtn.addEventListener('click', () => {
+        clearInterval(timer);
+        isRunning = false;
+        seconds = 0;
+        startBtn.innerText = 'INICIAR TREINO';
+        startBtn.style.background = '#111';
+        resetBtn.style.display = 'none';
+    });
+</script>
+</body>
+</html>
+       
